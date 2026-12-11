@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 
 import type { WorkflowTaskType } from './use-pusher-tasks'
+import { MEDIA_COMPATIBLE_MODELS } from '../workflow-constants'
 
 /**
  * 生成器所需的依赖。
@@ -174,7 +175,7 @@ export function useWorkflowGenerators(deps: WorkflowGeneratorDeps) {
 
       console.log(`${consolePrefix} sending character generation payload:`, payload)
 
-      const characterResponse = await fetch('/api/ai/generate-character-image', {
+      const characterResponse = await fetch('/api/ai/kie/generate-character-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -434,7 +435,7 @@ export function useWorkflowGenerators(deps: WorkflowGeneratorDeps) {
         return item
       }
 
-      const storyboardResponse = await fetch('/api/ai/generate-storyboard-image', {
+      const storyboardResponse = await fetch('/api/ai/kie/generate-storyboard-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
@@ -549,7 +550,7 @@ export function useWorkflowGenerators(deps: WorkflowGeneratorDeps) {
       const lastFrameUrl = storyboardImage?.lastFrameUrl || null
       console.log(`${logPrefix} - storyboardUrl:`, storyboardUrl, '- lastFrameUrl:', lastFrameUrl)
 
-      if (!storyboardUrl) {
+      if (!storyboardUrl && !(MEDIA_COMPATIBLE_MODELS.includes(videoModel) && (videoUrls.length > 0 || audioUrls.length > 0))) {
         const emptyResult = {
           videoUrl: '',
           sceneId: scene.id,
@@ -605,7 +606,7 @@ export function useWorkflowGenerators(deps: WorkflowGeneratorDeps) {
         error: errorMessage,
       })
 
-      const sceneResponse = await fetch('/api/ai/generate-story-video', {
+      const sceneResponse = await fetch('/api/ai/kie/generate-story-video', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(videoRequestBody),
